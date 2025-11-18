@@ -3,23 +3,132 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
 model User {
-  id        Int     @id @default(autoincrement())
+  id        String   @id @default(uuid())
   name      String
-  email     String  @unique
+  email     String   @unique
+  password  String
+  role      UserRole @default(ADMIN)
   createdAt DateTime @default(now())
-  posts     Post[]
+  updatedAt DateTime @updatedAt
 }
 
-model Post {
-  id        Int     @id @default(autoincrement())
-  title     String
-  content   String?
-  authorId  Int
-  author    User    @relation(fields: [authorId], references: [id])
+enum UserRole {
+  ADMIN
+  MANAGER
+  OPERATOR
+}
+
+model Student {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  phone     String
+  cpf       String   @unique
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sales     Sale[]
+}
+
+model Course {
+  id          String     @id @default(uuid())
+  name        String
+  description String?
+  type        CourseType
+  duration    Int?
+  price       Decimal    @db.Decimal(10, 2)
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  sales       Sale[]
+}
+
+enum CourseType {
+  PRESENCIAL
+  ONLINE
+}
+
+model Sale {
+  id             String        @id @default(uuid())
+  studentId      String
+  courseId       String
+  date           DateTime      @default(now())
+  discount       Decimal       @default(0) @db.Decimal(10, 2)
+  taxes          Decimal       @default(0) @db.Decimal(10, 2)
+  commissions    Decimal       @default(0) @db.Decimal(10, 2)
+  cardFees       Decimal       @default(0) @db.Decimal(10, 2)
+  totalAmount    Decimal       @db.Decimal(10, 2)
+  finalAmount    Decimal       @db.Decimal(10, 2)
+  paymentMethod  PaymentMethod
+  saleStatus     SaleStatus    @default(PENDING)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  student        Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course         Course        @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  payments       Payment[]
+}
+
+enum PaymentMethod {
+  PIX
+  CREDIT_CARD
+  DEBIT_CARD
+  BOLETO
+  CASH
+  TRANSFER
+}
+
+enum SaleStatus {
+  PENDING
+  PAID
+  PARTIALLY_PAID
+  CANCELED
+  REFUNDED
+}
+
+model Payment {
+  id            String        @id @default(uuid())
+  saleId        String
+  amountPaid    Decimal       @db.Decimal(10, 2)
+  paymentDate   DateTime      @default(now())
+  installment   Int?
+  totalInstallments Int?
+  paymentStatus PaymentStatus @default(PENDING)
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  sale          Sale          @relation(fields: [saleId], references: [id], onDelete: Cascade)
+}
+
+enum PaymentStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+  REFUNDED
+}
+
+model Expense {
+  id          String         @id @default(uuid())
+  date        DateTime
+  description String
+  category    ExpenseCategory
+  value       Decimal        @db.Decimal(10, 2)
+  status      ExpenseStatus  @default(PENDENTE)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+enum ExpenseCategory {
+  FIXA
+  VARIAVEL
+}
+
+enum ExpenseStatus {
+  PAGO
+  PENDENTE
 }

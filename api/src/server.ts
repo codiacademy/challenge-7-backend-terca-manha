@@ -1,5 +1,5 @@
 import app from "./app";
-import prisma from "./prismaClient";
+import prisma from "./config/prismaClient";
 
 const PORT = process.env.PORT || 3000;
 
@@ -15,3 +15,20 @@ const shutdown = async () => {
 
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
+
+// Teste de conexão com banco de dados
+async function testConnection() {
+  try {
+    await prisma.$connect();
+    console.log("✅ Conectado ao NeonDB com sucesso!");
+    
+    const count = await prisma.user.count();
+    console.log(`Total de usuários: ${count}`);
+  } catch (error) {
+    console.error("❌ Erro ao conectar:", error);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+testConnection();
