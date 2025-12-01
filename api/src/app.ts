@@ -1,10 +1,10 @@
 import express from "express";
-import userRoutes from "./routes/userRoutes";
+import routes from "./routes/index";
 
 const app = express();
 app.use(express.json());
 
-app.use("/users", userRoutes);
+app.use("/api", routes);
 
 app.get("/", (req, res) => res.send("API rodando"));
 
