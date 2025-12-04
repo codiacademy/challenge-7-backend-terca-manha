@@ -37,7 +37,7 @@ const schemaParams = z.object({
   userId: z.string(),
 });
 
-route.post("/sales/:userId", async (req, res) => {
+route.post("/:userId", async (req, res) => {
   try {
     const { userId } = schemaParams.parse(req.params);
     const {

@@ -39,7 +39,7 @@ const schemaBody = z.object({
   courseType: z.enum(["ONLINE", "ON_SITE"]).optional(),
 });
 
-route.put("/sales/:saleId", async (req, res) => {
+route.put("/:saleId", async (req, res) => {
   try {
     const { saleId } = schemaParams.parse(req.params);
     const updatedData = schemaBody.parse(req.body);

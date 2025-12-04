@@ -6,7 +6,7 @@ const route = Router();
 const schemaParams = z.object({
   saleId: z.string(),
 });
-route.delete("/sales/:saleId", async (req, res) => {
+route.delete("/:saleId", async (req, res) => {
   try {
     const { saleId } = schemaParams.parse(req.params);
 

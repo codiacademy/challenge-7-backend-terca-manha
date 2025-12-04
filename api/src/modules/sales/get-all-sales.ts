@@ -8,7 +8,7 @@ const schemaParams = z.object({
 
 const route = Router();
 
-route.get("/sales/:userId", async (req, res) => {
+route.get("/:userId", async (req, res) => {
   try {
     const { userId } = schemaParams.parse(req.params);
 
